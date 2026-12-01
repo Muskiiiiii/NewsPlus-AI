@@ -11,11 +11,12 @@ let dbErrorMessage = null;
 export async function connectDatabase() {
   try {
     await mongoose.connect(env.mongodbUri, {
-      serverSelectionTimeoutMS: 3500,
+      dbName: 'newspulse',
+      serverSelectionTimeoutMS: 10000,
     });
     dbConnected = true;
     dbErrorMessage = null;
-    console.log(`[DB] Connected to MongoDB (${mongoose.connection.name})`);
+    console.log(`[DB] Connected to MongoDB database "${mongoose.connection.name}"`);
   } catch (err) {
     dbConnected = false;
     dbErrorMessage = err.message;
@@ -42,6 +43,7 @@ export function getDatabaseStatus() {
   return {
     connected: isDatabaseConnected(),
     mode: isDatabaseConnected() ? 'mongodb' : 'memory-demo',
+    database: isDatabaseConnected() ? mongoose.connection.name : null,
     error: isDatabaseConnected() ? null : dbErrorMessage,
   };
 }

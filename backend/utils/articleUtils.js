@@ -53,7 +53,12 @@ export function splitIntoSentences(text = '') {
   const rawSentences = protectedText
     .split(/(?<=[.!?])\s+/)
     .map((s) => s.replace(/<DOT>/g, '.').trim())
-    .filter((s) => s.length > 12);
+    .filter(
+      (s) =>
+        s.length > 12 &&
+        !/,\.\.\.$/.test(s) &&
+        !(s.endsWith('...') && s.length < 35)
+    );
 
   return rawSentences;
 }

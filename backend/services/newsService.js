@@ -120,6 +120,7 @@ async function fetchFromExternalProvider({ category, page, limit, search }) {
         ok: true,
         provider: 'gnews',
         articles: normalized,
+        rawCount: rawList.length,
         total: Number(data?.totalArticles) || normalized.length,
       };
     }
@@ -157,6 +158,7 @@ async function fetchFromExternalProvider({ category, page, limit, search }) {
       ok: true,
       provider: 'newsapi',
       articles: normalized,
+      rawCount: rawList.length,
       total: Number(data?.totalResults) || normalized.length,
     };
   } catch (err) {
@@ -230,16 +232,18 @@ export async function getNewsFeed({ category = 'all', page = 1, limit = 9, searc
   });
 
   if (liveResult.ok) {
-    const total = liveResult.total;
-    const totalPages = Math.max(1, Math.ceil(total / safeLimit));
+    const cappedTotal =
+      liveResult.provider === 'newsapi' ? Math.min(liveResult.total, 100) : liveResult.total;
+    const totalPages = Math.max(1, Math.ceil(cappedTotal / safeLimit));
+    const receivedCount = liveResult.rawCount ?? liveResult.articles.length;
     const payload = {
       articles: liveResult.articles,
       pagination: {
         page: safePage,
         limit: safeLimit,
-        total,
+        total: cappedTotal,
         totalPages,
-        hasMore: liveResult.articles.length === safeLimit && safePage < totalPages,
+        hasMore: receivedCount >= safeLimit && safePage < totalPages,
       },
       meta: {
         isDemoData: false,
