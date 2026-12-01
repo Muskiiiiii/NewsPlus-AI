@@ -1,5 +1,7 @@
 import express from 'express';
 import cors from 'cors';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { env } from './config/env.js';
 import { connectDatabase, getDatabaseStatus } from './config/db.js';
 import { apiRateLimiter } from './middleware/rateLimiter.js';
@@ -51,10 +53,11 @@ export function createApp() {
   return app;
 }
 
+const __filename = fileURLToPath(import.meta.url);
 const isMainModule =
-  process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/'));
+  Boolean(process.argv[1]) && path.resolve(process.argv[1]) === __filename;
 
-if (isMainModule || process.env.NODE_ENV !== 'test') {
+if (isMainModule) {
   const app = createApp();
   connectDatabase().then(() => {
     app.listen(env.port, () => {
