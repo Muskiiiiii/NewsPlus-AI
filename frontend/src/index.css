@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+@custom-variant dark {
+  &:where(:root:has(> head > meta[name="color-scheme"][content="dark"]) *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:has(> head > meta[name="color-scheme"][content="light dark"]) *) {
+      @slot;
+    }
+  }
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* Light/Dark semantic editorial palette using light-dark() */
+  --np-bg: light-dark(#f8fafc, #0b1120);
+  --np-surface: light-dark(#ffffff, #111827);
+  --np-surface-muted: light-dark(#f1f5f9, #1e293b);
+  --np-border: light-dark(#e2e8f0, #1f2937);
+  --np-border-strong: light-dark(#cbd5e1, #334155);
+  --np-text: light-dark(#0f172a, #f8fafc);
+  --np-text-secondary: light-dark(#475569, #94a3b8);
+  --np-text-muted: light-dark(#64748b, #64748b);
+
+  /* Brand Navy / Indigo & AI Purple accents */
+  --np-navy: light-dark(#0f2744, #e2e8f0);
+  --np-accent: light-dark(#4338ca, #818cf8);
+  --np-accent-soft: light-dark(#eef2ff, rgba(99, 102, 241, 0.16));
+  --np-ai: light-dark(#7c3aed, #a78bfa);
+  --np-ai-soft: light-dark(#f5f3ff, rgba(139, 92, 246, 0.16));
+  --np-ai-border: light-dark(#ddd6fe, rgba(167, 139, 250, 0.35));
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+}
+
+body {
+  margin: 0;
+  background-color: var(--np-bg);
+  color: var(--np-text);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.np-surface {
+  background-color: var(--np-surface);
+  border-color: var(--np-border);
+}
+
+.np-surface-muted {
+  background-color: var(--np-surface-muted);
+}
+
+.np-text-secondary {
+  color: var(--np-text-secondary);
+}
+
+.np-border {
+  border-color: var(--np-border);
+}
+
+/* Toggle button visibility driven purely by <meta> + prefers-color-scheme */
+.theme-icon-sun {
+  display: none;
+}
+.theme-icon-moon {
+  display: inline-flex;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-sun {
+  display: inline-flex;
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-moon {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:has(> head > meta[name="color-scheme"][content="light dark"]) .theme-icon-sun {
+    display: inline-flex;
+  }
+  :root:has(> head > meta[name="color-scheme"][content="light dark"]) .theme-icon-moon {
+    display: none;
+  }
+}
+
+/* Native top-layer modal dialog scroll containment */
+dialog:modal {
+  overscroll-behavior: contain;
+  background-color: var(--np-surface);
+  color: var(--np-text);
+  border: 1px solid var(--np-border);
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(4px);
+}
+
+@keyframes np-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.np-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--np-surface-muted) 25%,
+    light-dark(#e2e8f0, #334155) 50%,
+    var(--np-surface-muted) 75%
+  );
+  background-size: 200% 100%;
+  animation: np-shimmer 1.4s infinite linear;
+}
